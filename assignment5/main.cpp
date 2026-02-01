@@ -22,17 +22,21 @@
 #include "autograder/utils.hpp"
 #include "user.h"
 
-void test_memory_leak_exit_code() {
+void test_memory_leak_exit_code()
+{
   std::cout << MemoryDiagnostics::MemoryGuard::get_exit_code() << "\n";
 }
 
 template <typename T>
 concept printable = requires(T t) {
-  { std::cout << t } -> std::same_as<std::ostream&>;
+  { std::cout << t } -> std::same_as<std::ostream &>;
 };
 
-template <typename TUser> void test_insertion_operator() {
-  if constexpr (printable<TUser>) {
+template <typename TUser>
+void test_insertion_operator()
+{
+  if constexpr (printable<TUser>)
+  {
     TUser alice("Alice");
     std::cout << alice << "\n";
 
@@ -44,26 +48,36 @@ template <typename TUser> void test_insertion_operator() {
     charlie.add_friend("Alice");
     charlie.add_friend("Bob");
     std::cout << charlie << "\n";
-  } else {
+  }
+  else
+  {
     std::cerr << "User does not have a valid operator<<." << "\n";
     std::exit(1);
   }
 }
 
-template <typename TUser> void test_destructor() {
+template <typename TUser>
+void test_destructor()
+{
   MemoryDiagnostics::MemoryGuard guard(
       "Did you remember to delete[] _friends inside the destructor?");
   TUser alice("Alice");
-  for (size_t i = 0; i < 100; ++i) {
+  for (size_t i = 0; i < 100; ++i)
+  {
     alice.add_friend("Friend");
   }
 }
 
-template <typename TUser> void test_copy_constructor() {
-  if constexpr (printable<TUser>) {
-    if constexpr (std::is_copy_constructible_v<TUser>) {
+template <typename TUser>
+void test_copy_constructor()
+{
+  if constexpr (printable<TUser>)
+  {
+    if constexpr (std::is_copy_constructible_v<TUser>)
+    {
       TUser a("Alice");
-      for (size_t i = 0; i < 9; i++) {
+      for (size_t i = 0; i < 9; i++)
+      {
         a.add_friend("F");
       }
 
@@ -74,30 +88,40 @@ template <typename TUser> void test_copy_constructor() {
 
       std::cout << a << "\n";
       std::cout << b << "\n";
-    } else {
+    }
+    else
+    {
       std::cerr << "User does not have a valid copy constructor." << "\n";
       std::exit(1);
     }
-  } else {
+  }
+  else
+  {
     std::cerr << "User does not have a valid operator<<." << "\n";
     std::exit(1);
   }
 }
 
-template <typename TUser> void test_copy_assignment() {
-  if constexpr (printable<TUser>) {
-    if constexpr (std::is_copy_assignable_v<TUser>) {
+template <typename TUser>
+void test_copy_assignment()
+{
+  if constexpr (printable<TUser>)
+  {
+    if constexpr (std::is_copy_assignable_v<TUser>)
+    {
       MemoryDiagnostics::MemoryGuard guard(
           "Did you remember to delete[] the old value of _friends inside the copy "
           "assignment operator?");
 
       TUser a("Alice");
-      for (size_t i = 0; i < 9; i++) {
+      for (size_t i = 0; i < 9; i++)
+      {
         a.add_friend("AF");
       }
 
       TUser b("Bob");
-      for (size_t i = 0; i < 9; i++) {
+      for (size_t i = 0; i < 9; i++)
+      {
         b.add_friend("BF");
       }
 
@@ -105,26 +129,36 @@ template <typename TUser> void test_copy_assignment() {
 
       std::cout << a << "\n";
       std::cout << b << "\n";
-    } else {
+    }
+    else
+    {
       std::cerr << "User does not have a valid copy constructor." << "\n";
       std::exit(1);
     }
-  } else {
+  }
+  else
+  {
     std::cerr << "User does not have a valid operator<<." << "\n";
     std::exit(1);
   }
 }
 
-template <typename TUser> void test_move_constructor() {
-  if constexpr (std::move_constructible<TUser>) {
+template <typename TUser>
+void test_move_constructor()
+{
+  if constexpr (std::move_constructible<TUser>)
+  {
     std::cerr << "User should not be move constructible. Did you remember to "
                  "delete the move constructor?\n";
     std::exit(1);
   }
 }
 
-template <typename TUser> void test_move_assignment() {
-  if constexpr (std::is_move_assignable_v<TUser>) {
+template <typename TUser>
+void test_move_assignment()
+{
+  if constexpr (std::is_move_assignable_v<TUser>)
+  {
     std::cerr << "User should not be move assignable. Did you remember to "
                  "delete the move assignment operator?\n";
     std::exit(1);
@@ -133,25 +167,33 @@ template <typename TUser> void test_move_assignment() {
 
 template <typename T>
 concept compound_assignable = requires(T a, T b) {
-  { a += b } -> std::same_as<T&>;
+  { a += b } -> std::same_as<T &>;
 };
 
-template <typename TUser> void test_compound_assignment() {
-  if constexpr (printable<TUser>) {
-    if constexpr (compound_assignable<TUser>) {
+template <typename TUser>
+void test_compound_assignment()
+{
+  if constexpr (printable<TUser>)
+  {
+    if constexpr (compound_assignable<TUser>)
+    {
       TUser a("Alice");
       TUser b("Bob");
       a += b;
       std::cout << a << "\n";
       std::cout << b << "\n";
-    } else {
+    }
+    else
+    {
       std::cerr << "User does not have a valid operator+=. Function signature "
                    "should be:\n\n\tUser& operator+=(User& "
                    "other);\n\ninside the User class."
                 << "\n";
       std::exit(1);
     }
-  } else {
+  }
+  else
+  {
     std::cerr << "User does not have a valid operator<<." << "\n";
     std::exit(1);
   }
@@ -162,18 +204,24 @@ concept comparable = requires(TUser a, TUser b) {
   { a < b } -> std::same_as<bool>;
 };
 
-template <typename TUser> void test_comparable() {
-  if constexpr (comparable<TUser>) {
+template <typename TUser>
+void test_comparable()
+{
+  if constexpr (comparable<TUser>)
+  {
     TUser a("A");
     TUser b("B");
     TUser c("C");
 
     std::vector<std::pair<TUser, TUser>> pairs = {{a, b}, {b, a}, {b, c}, {c, b}, {c, a}, {a, c}};
     std::cout << std::boolalpha;
-    for (const auto& [left, right] : pairs) {
+    for (const auto &[left, right] : pairs)
+    {
       std::cout << left.get_name() << " < " << right.get_name() << " is " << (left < right) << "\n";
     }
-  } else {
+  }
+  else
+  {
     std::cerr << "User does not have a valid operator<. Function signature "
                  "should be:\n\n\tbool operator<(const "
                  "User& other);\n\ninside the User class."
@@ -193,9 +241,12 @@ const std::unordered_map<std::string, std::function<void()>> test_functions = {
     {"compound_assignment", test_compound_assignment<User>},
     {"comparable", test_comparable<User>}};
 
-int main(int argc, char* argv[]) {
-  if (argc == 2) {
-    if (test_functions.find(argv[1]) != test_functions.end()) {
+int main(int argc, char *argv[])
+{
+  if (argc == 2)
+  {
+    if (test_functions.find(argv[1]) != test_functions.end())
+    {
       test_functions.at(argv[1])();
       return 0;
     }

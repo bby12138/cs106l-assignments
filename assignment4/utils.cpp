@@ -2,16 +2,19 @@
 #include <string>
 #include <tuple>
 
-bool operator<(const Token& a, const Token& b) {
+bool operator<(const Token &a, const Token &b)
+{
   return std::tie(a.src_offset, a.content) < std::tie(b.src_offset, b.content);
 }
 
-bool operator<(const Misspelling& a, const Misspelling& b) { return a.token < b.token; }
+bool operator<(const Misspelling &a, const Misspelling &b) { return a.token < b.token; }
 
 template <typename Iterator, typename UnaryPred>
-std::vector<Iterator> find_all(Iterator begin, Iterator end, UnaryPred pred) {
+std::vector<Iterator> find_all(Iterator begin, Iterator end, UnaryPred pred)
+{
   std::vector<Iterator> its{begin};
-  for (auto it = begin; it != end; ++it) {
+  for (auto it = begin; it != end; ++it)
+  {
     if (pred(*it))
       its.push_back(it);
   }
@@ -19,7 +22,8 @@ std::vector<Iterator> find_all(Iterator begin, Iterator end, UnaryPred pred) {
   return its;
 }
 
-void Token::clean(const std::string& source) {
+void Token::clean(const std::string &source)
+{
   auto begin = source.begin() + src_offset;
   auto end = source.begin() + src_offset + content.size();
 
@@ -29,9 +33,12 @@ void Token::clean(const std::string& source) {
           .base();
   src_offset += std::distance(begin, left);
 
-  if (left < right) {
+  if (left < right)
+  {
     content = std::string(left, right);
-  } else {
+  }
+  else
+  {
     content = "";
   }
 
@@ -45,14 +52,16 @@ void Token::clean(const std::string& source) {
  * https://github.com/sp1ff/damerau-levenshtein                              *
  * ========================================================================= */
 
-size_t levenshtein(const std::string& s1, const std::string& s2) {
+size_t levenshtein(const std::string &s1, const std::string &s2)
+{
   /* If size differences are extreme, then we know D-L exceeds 1 */
   size_t diff = std::abs((ptrdiff_t)s1.size() - (ptrdiff_t)s2.size());
   if (diff > 1)
     return diff;
 
   /* If strings have same size, we'll count mismatches and potentially early exit */
-  if (diff == 0) {
+  if (diff == 0)
+  {
     size_t mismatches = std::inner_product(s1.begin(), s1.end(), s2.begin(), 0UL, std::plus<>(),
                                            std::not_equal_to<>());
     if (mismatches <= 1)
@@ -65,10 +74,12 @@ size_t levenshtein(const std::string& s1, const std::string& s2) {
   std::vector<size_t> col(l2 + 1), prevCol(l2 + 1);
   for (size_t i = 0; i < prevCol.size(); i++)
     prevCol[i] = i;
-  for (size_t i = 0; i < l1; i++) {
+  for (size_t i = 0; i < l1; i++)
+  {
     col[0] = i + 1;
     size_t row_min = col[0];
-    for (size_t j = 0; j < l2; j++) {
+    for (size_t j = 0; j < l2; j++)
+    {
       col[j + 1] =
           std::min({prevCol[1 + j] + 1, col[j] + 1, prevCol[j] + (s1[i] == s2[j] ? 0 : 1)});
       row_min = std::min(row_min, col[j + 1]);
